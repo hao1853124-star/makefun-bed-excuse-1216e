@@ -1,14 +1,53 @@
 #!/usr/bin/env python3
-"""Write the entry text to the output directory."""
+"""Validator for the bed's excuse.
+
+The bed reframes getting up as abandonment: a warm blanket fort traded
+for cold tile, fluorescent lights and a chair that has never hugged
+anyone back. This program keeps the line under the 280-character gate,
+insists the bed speaks in the first person, and bans generic morning
+phrases that would lose the concrete bed-specific detail."""
 
 import os
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+ENTRY = HERE / "entry.txt"
 OUT = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+CAP = 280
+REQUIRED = ('I call it abandoning', 'warm blanket fort', 'cold tile', 'fluorescent lights', 'never once hugged you back')
+STOCK = ('five more minutes', 'rise and shine', 'good morning', 'sleepyhead', 'time to wake up')
 
-line = (HERE / "entry.txt").read_text(encoding="utf-8")
-assert 1 <= len(line) <= 280
-OUT.mkdir(parents=True, exist_ok=True)
-(OUT / "entry.txt").write_text(line, encoding="utf-8")
-print(f"OK: {len(line)} chars")
+
+def audit(line: str) -> list[str]:
+    problems = []
+    if "\n" in line or "\r" in line:
+        problems.append("one line only")
+    if not 1 <= len(line) <= CAP:
+        problems.append(f"{len(line)} chars, cap is {CAP}")
+    for phrase in REQUIRED:
+        if phrase not in line:
+            problems.append(f"required beat missing: {phrase}")
+    for stock in STOCK:
+        if stock in line.lower():
+            problems.append(f"stock phrasing banned: {stock}")
+    if not line.startswith("You call it getting up;"):
+        problems.append("open by arguing with the owner's framing")
+    return problems
+
+
+def main() -> int:
+    line = ENTRY.read_text(encoding="utf-8")
+    problems = audit(line)
+    if problems:
+        raise SystemExit("entry rejected: " + "; ".join(problems))
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "entry.txt").write_text(line, encoding="utf-8")
+    if (OUT / "entry.txt").read_bytes() != ENTRY.read_bytes():
+        raise SystemExit("round-trip check failed: output bytes differ")
+    print(f"OK: {len(line)} chars, blanket fort undefeated -> {OUT / 'entry.txt'}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

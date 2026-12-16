@@ -55,6 +55,10 @@ def blanket_fort_polish(line: str) -> list[str]:
         notes.append("the chair closes the argument, after the lights")
     if line.count("hugged") != 1:
         notes.append("one hug, withheld; the bed does not repeat itself")
+    if "abandoning" not in line.split(";")[1]:
+        notes.append("abandoning is the bed's word, kept in its own clause")
+    if line.count("warm") != 1:
+        notes.append("warmth claimed once, where the blanket fort stands")
     return notes
 
 

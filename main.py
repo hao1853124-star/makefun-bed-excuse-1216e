@@ -33,7 +33,29 @@ def audit(line: str) -> list[str]:
             problems.append(f"stock phrasing banned: {stock}")
     if not line.startswith("You call it getting up;"):
         problems.append("open by arguing with the owner's framing")
+    problems.extend(blanket_fort_polish(line))
     return problems
+
+
+def blanket_fort_polish(line: str) -> list[str]:
+    """Second pass: keep the bed's argument warm, concrete and quotable."""
+    notes = []
+    words = line.split()
+    if not 22 <= len(words) <= 34:
+        notes.append("one breath of bed logic, neither terse nor sprawling")
+    if line.count(";") != 1:
+        notes.append("one semicolon: owner's framing, then the bed's verdict")
+    if line.index("warm blanket fort") > line.index("cold tile"):
+        notes.append("warmth first, cold floor second; that is the sales pitch")
+    if "  " in line:
+        notes.append("single spaces, sheets smoothed")
+    if not line.endswith("back."):
+        notes.append("land on the chair that never hugged anyone back")
+    if "chair" not in line.rsplit(",", 1)[-1]:
+        notes.append("the chair closes the argument, after the lights")
+    if line.count("hugged") != 1:
+        notes.append("one hug, withheld; the bed does not repeat itself")
+    return notes
 
 
 def main() -> int:
